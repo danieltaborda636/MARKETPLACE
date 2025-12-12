@@ -16,14 +16,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jsebastiandq/bienesraices-3002085.git"
+    "url": "git+https://github.com/danieltaborda636/MARKETPLACE.git"
   },
   "author": "J. Sebastian Duque",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/jsebastiandq/bienesraices-3002085/issues"
+    "url": "https://github.com/danieltaborda636/MARKETPLACE/issues"
   },
-  "homepage": "https://github.com/jsebastiandq/bienesraices-3002085#readme",
+  "homepage": "https://github.com/danieltaborda636/MARKETPLACE#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "connect-flash": "^0.1.1",

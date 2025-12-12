@@ -1,13 +1,14 @@
-import { Precios, Categorias, Propiedades } from "../models/index.js";
+import { Productos, Categorias, Usuarios } from "../models/index.js";
 
-const propiedades = async (req, res) => {
-  const propiedades = await Propiedades.findAll({
+const productos = async (req, res) => {
+  const resultado = await Productos.findAll({
     include: [
-      { model: Precios, as: "precio" },
       { model: Categorias, as: "categoria" },
+      { model: Usuarios, as: "usuario" },
     ],
   });
-  res.json(propiedades);
+
+  res.json(resultado);
 };
 
-export { propiedades };
+export { productos };

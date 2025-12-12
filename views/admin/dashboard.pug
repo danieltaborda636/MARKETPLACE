@@ -1,0 +1,135 @@
+extends ../layout/admin
+
+block contenido
+    div(class="max-w-7xl mx-auto px-4 py-8")
+
+        h1(class="text-4xl font-bold mb-8") 📊 Dashboard Admin
+
+        //- Mensajes Flash
+        if mensajes
+            each categoria in Object.keys(mensajes)
+                each mensaje in mensajes[categoria]
+                    div(class=categoria === 'error' ? 'bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4' : 'bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4' role="alert")
+                        p.font-bold= categoria === 'error' ? 'Error' : 'Éxito'
+                        p= mensaje
+
+        //- KPI Cards
+        div(class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8")
+            //- Total Pedidos
+            div(class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white")
+                div(class="flex justify-between items-start")
+                    div
+                        p(class="text-blue-100 text-sm font-semibold") Total de Pedidos
+                        h3(class="text-4xl font-bold mt-2")= totalPedidos
+                    div(class="text-5xl opacity-20") 📦
+
+            //- Total Usuarios
+            div(class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white")
+                div(class="flex justify-between items-start")
+                    div
+                        p(class="text-green-100 text-sm font-semibold") Total de Usuarios
+                        h3(class="text-4xl font-bold mt-2")= totalUsuarios
+                    div(class="text-5xl opacity-20") 👥
+
+            //- Total Productos
+            div(class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white")
+                div(class="flex justify-between items-start")
+                    div
+                        p(class="text-purple-100 text-sm font-semibold") Total de Productos
+                        h3(class="text-4xl font-bold mt-2")= totalProductos
+                    div(class="text-5xl opacity-20") 🛍️
+
+            //- Total Ventas
+            div(class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-lg p-6 text-white")
+                div(class="flex justify-between items-start")
+                    div
+                        p(class="text-orange-100 text-sm font-semibold") Total de Ventas
+                        h3(class="text-3xl font-bold mt-2") $#{totalVentas ? totalVentas.toFixed(2) : '0.00'}
+                    div(class="text-5xl opacity-20") 💰
+
+        //- Dos columnas: Productos Vendidos y Estados
+        div(class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8")
+
+            //- TOP 10 Productos Más Vendidos
+            div(class="lg:col-span-2")
+                div(class="bg-white rounded-lg shadow-lg overflow-hidden")
+                    div(class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4")
+                        h2(class="text-2xl font-bold text-white") 🏆 Top 10 Productos Más Vendidos
+
+                    if productosVendidos.length > 0
+                        div(class="overflow-x-auto")
+                            table(class="w-full")
+                                thead(class="bg-gray-50 border-b")
+                                    tr
+                                        th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Producto
+                                        th(class="px-6 py-3 text-center text-sm font-semibold text-gray-700") Unidades Vendidas
+                                        th(class="px-6 py-3 text-right text-sm font-semibold text-gray-700") Ingresos
+                                tbody(class="divide-y")
+                                    each producto, index in productosVendidos
+                                        tr(class="hover:bg-gray-50 transition")
+                                            td(class="px-6 py-4")
+                                                div(class="flex items-center gap-3")
+                                                    span(class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 font-bold")= index + 1
+                                                    div
+                                                        if producto['producto.imagen']
+                                                            img(class="w-10 h-10 rounded object-cover" src=`/uploads/${producto['producto.imagen']}` alt=producto['producto.titulo'])
+                                                        else
+                                                            div(class="w-10 h-10 bg-gray-200 rounded flex items-center justify-center")
+                                                                span(class="text-xs text-gray-400") -
+                                                        p(class="font-semibold text-gray-900")= producto['producto.titulo']
+                                                        p(class="text-xs text-gray-500") $#{parseFloat(producto['producto.precio']).toFixed(2)}
+                                            td(class="px-6 py-4 text-center")
+                                                span(class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-bold")= producto.totalVendido
+                                            td(class="px-6 py-4 text-right")
+                                                span(class="font-bold text-green-600") $#{parseFloat(producto.totalIngreso).toFixed(2)}
+                    else
+                        div(class="px-6 py-8 text-center text-gray-500")
+                            p No hay datos de productos vendidos
+
+            //- Estados de Pedidos
+            div(class="bg-white rounded-lg shadow-lg overflow-hidden")
+                div(class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4")
+                    h2(class="text-xl font-bold text-white") 📋 Estado de Pedidos
+
+                if estadosPedidos.length > 0
+                    div(class="p-6 space-y-3")
+                        each estado in estadosPedidos
+                            div(class="flex items-center justify-between pb-3 border-b last:border-b-0")
+                                div(class="flex items-center gap-3")
+                                    - var estadoColor = estado.estado === 'entregado' ? 'bg-green-100 text-green-800' : estado.estado === 'cancelado' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
+                                    span(class=`px-3 py-1 rounded-full text-sm font-semibold ${estadoColor}`)= estado.estado.charAt(0).toUpperCase() + estado.estado.slice(1)
+                                span(class="font-bold text-2xl text-indigo-600")= estado.cantidad
+                else
+                    div(class="px-6 py-8 text-center text-gray-500")
+                        p Sin datos
+
+        //- Últimos Pedidos
+        div(class="bg-white rounded-lg shadow-lg overflow-hidden")
+            div(class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4")
+                h2(class="text-2xl font-bold text-white") 📦 Últimos Pedidos
+
+            if ultimosPedidos.length > 0
+                div(class="overflow-x-auto")
+                    table(class="w-full")
+                        thead(class="bg-gray-50 border-b")
+                            tr
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") ID
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Cliente
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Email
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Total
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Estado
+                                th(class="px-6 py-3 text-left text-sm font-semibold text-gray-700") Fecha
+                        tbody(class="divide-y")
+                            each pedido in ultimosPedidos
+                                tr(class="hover:bg-gray-50 transition")
+                                    td(class="px-6 py-4 font-bold text-indigo-600") ##{pedido.id}
+                                    td(class="px-6 py-4 text-gray-900")= pedido.usuario ? pedido.usuario.nombre : 'Desconocido'
+                                    td(class="px-6 py-4 text-gray-600")= pedido.usuario ? pedido.usuario.email : '-'
+                                    td(class="px-6 py-4 font-bold text-green-600") $#{pedido.total}
+                                    td(class="px-6 py-4")
+                                        - var estadoColor = pedido.estado === 'entregado' ? 'bg-green-100 text-green-800' : pedido.estado === 'cancelado' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
+                                        span(class=`px-3 py-1 rounded-full text-sm font-semibold ${estadoColor}`)= pedido.estado.charAt(0).toUpperCase() + pedido.estado.slice(1)
+                                    td(class="px-6 py-4 text-gray-600")= new Date(pedido.fecha_pedido).toLocaleDateString('es-ES')
+            else
+                div(class="px-6 py-8 text-center text-gray-500")
+                    p No hay pedidos registrados

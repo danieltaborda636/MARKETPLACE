@@ -1,14 +1,74 @@
-import Propiedades from "./Propiedades.js";
-import Precios from "./Precios.js";
+import Productos from "./Productos.js";
 import Categorias from "./Categorias.js";
 import Usuarios from "./Usuarios.js";
-import Mensaje from "./Mensaje.js";
+import Pedidos from "./pedido.js";
+import DetallePedidos from "./detalle_pedidos.js";
 
-Propiedades.belongsTo(Precios, { ForeignKey: "preciosId" });
-Propiedades.belongsTo(Categorias, { ForeignKey: "categoriasId" });
-Propiedades.belongsTo(Usuarios, { ForeignKey: "UsuarioId" });
 
-Mensaje.belongsTo(Propiedades, { foreignKey: "propiedadId" });
-Mensaje.belongsTo(Usuarios, { foreignKey: "usuarioId" });
+// Relaciones
+Productos.belongsTo(Categorias, { 
+  foreignKey: "categoriaId",
+  targetKey: "id",
+  as: "categoria" 
+});
 
-export { Propiedades, Precios, Categorias, Usuarios, Mensaje };
+Productos.belongsTo(Usuarios, { 
+  foreignKey: "usuarioId",
+  targetKey: "id",
+  as: "usuario" 
+});
+
+Usuarios.hasMany(Productos, { 
+  foreignKey: "usuarioId",
+  sourceKey: "id",
+  as: "productos"
+});
+
+Categorias.hasMany(Productos, {
+  foreignKey: "categoriaId",
+  sourceKey: "id",
+  as: "productos"
+});
+
+// Relaciones de Pedidos con Usuarios
+Usuarios.hasMany(Pedidos, {
+  foreignKey: "usuarioId",
+  sourceKey: "id",
+  as: "pedidos"
+});
+
+Pedidos.belongsTo(Usuarios, {
+  foreignKey: "usuarioId",
+  targetKey: "id",
+  as: "usuario"
+});
+
+// 🔥 RELACIONES CORREGIDAS DEL PEDIDO
+Pedidos.hasMany(DetallePedidos, {
+  foreignKey: "pedidoId",
+  sourceKey: "id",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE"
+});
+
+DetallePedidos.belongsTo(Pedidos, {
+  foreignKey: "pedidoId",
+  targetKey: "id"
+});
+
+Productos.hasMany(DetallePedidos, {
+  foreignKey: "productoId",
+  sourceKey: "id",
+  onDelete: "RESTRICT",
+  onUpdate: "CASCADE"
+});
+
+DetallePedidos.belongsTo(Productos, {
+  foreignKey: "productoId",
+  targetKey: "id",
+  as: "producto"
+});
+
+
+export { Productos, Categorias, Usuarios, DetallePedidos, Pedidos };
+

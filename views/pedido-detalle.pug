@@ -1,0 +1,81 @@
+extends ./layout/index
+
+block contenido
+    .max-w-4xl.mx-auto.px-4.py-8
+
+        //- Mensajes Flash
+        if mensajes
+            each categoria in Object.keys(mensajes)
+                each mensaje in mensajes[categoria]
+                    div(class=categoria === 'error' ? 'bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4' : 'bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4' role="alert")
+                        p.font-bold= categoria === 'error' ? 'Error' : 'Éxito'
+                        p= mensaje
+
+        .bg-white.shadow-lg.rounded-lg.overflow-hidden.p-8
+
+            //- Encabezado del pedido
+            .border-b.pb-6.mb-6
+                .flex.justify-between.items-start
+                    div
+                        h1.text-3xl.font-bold.text-gray-900 Pedido ##{pedido.id}
+                        p.text-sm.text-gray-500.mt-2 Realizado el #{new Date(pedido.fecha_pedido).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        if pedido.usuario
+                            p.text-sm.text-gray-600.mt-2
+                                strong Realizado por: 
+                                | #{pedido.usuario.nombre}
+                                br
+                                strong Email: 
+                                | #{pedido.usuario.email}
+                    
+                    div.text-right
+                        span(class=`px-4 py-2 rounded-full text-sm font-semibold ${pedido.estado === 'entregado' ? 'bg-green-100 text-green-800' : pedido.estado === 'cancelado' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`)
+                            = pedido.estado.charAt(0).toUpperCase() + pedido.estado.slice(1)
+
+            //- Productos del pedido
+            .mb-6
+                h2.text-xl.font-bold.text-gray-900.mb-4 Productos
+
+                each detalle in pedido.detalle_pedidos
+                    .flex.items-center.justify-between.border-b.py-4(class="last:border-b-0")
+                        .flex.items-center.gap-4
+                            if detalle.producto && detalle.producto.imagen
+                                img.h-20.w-20.object-cover.rounded(src=`/uploads/${detalle.producto.imagen}` alt=detalle.producto.titulo)
+                            else
+                                .h-20.w-20.bg-gray-200.rounded.flex.items-center.justify-center
+                                    span.text-gray-400.text-xs Sin imagen
+                            
+                            div
+                                p.font-semibold.text-gray-900= detalle.producto ? detalle.producto.titulo : 'Producto no disponible'
+                                p.text-sm.text-gray-600 Cantidad: #{detalle.cantidad}
+                                p.text-sm.text-gray-600 Precio unitario: $#{detalle.precio}
+                        
+                        p.font-semibold.text-gray-900 $#{detalle.subtotal}
+
+            //- Resumen del pedido
+            .bg-gray-50.p-6.rounded-lg
+                .flex.justify-between.items-center.mb-2
+                    span.text-gray-600 Subtotal:
+                    span.font-semibold.text-gray-900 $#{pedido.total}
+                
+                .flex.justify-between.items-center.text-xl.font-bold.pt-4.border-t
+                    span.text-gray-900 Total:
+                    span.text-indigo-600 $#{pedido.total}
+
+            //- Información adicional
+            if pedido.direccion_envio
+                .mt-6.p-4.bg-blue-50.rounded-lg
+                    h3.font-semibold.text-gray-900.mb-2 Dirección de envío:
+                    p.text-gray-700= pedido.direccion_envio
+
+            if pedido.notas_cliente
+                .mt-4.p-4.bg-yellow-50.rounded-lg
+                    h3.font-semibold.text-gray-900.mb-2 Notas:
+                    p.text-gray-700= pedido.notas_cliente
+
+            //- Botones de acción
+            .mt-8.flex.gap-4
+                a(href="/mis-pedidos" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white text-center font-bold py-3 px-6 rounded-lg uppercase transition")
+                    | Ver todos mis pedidos
+                
+                a(href="/" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-3 px-6 rounded-lg uppercase transition")
+                    | Seguir comprando

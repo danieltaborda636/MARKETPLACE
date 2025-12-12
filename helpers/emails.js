@@ -15,14 +15,14 @@ const emailRegistro = async (datos) => {
   // Enviar el correo
 
   await transport.sendMail({
-    from: "BienesRaicesSENA.com",
+    from: "MARKETPLACE SENA",
     to: email,
-    subject: "Confirma tu cuenta en Bienes Raices SENA",
-    text: "Confirma tu cuenta en Bienes Raices SENA",
+    subject: "Confirma tu cuenta en MARKETPLACE SENA",
+    text: "Confirma tu cuenta en MARKETPLACE SENA",
     html: `
-    <p>Hola ${nombre}, comprueba tu cuenta en Bienes Raices SENA</p>
+    <p>Hola ${nombre}, comprueba tu cuenta en MARKETPLACE SENA</p>
     
-    <p>Tu cuenta ya esta lista, solo debes confirmarla en el siguiente enlace: 
+    <p>Tu cuenta ya está lista, solo debes confirmarla en el siguiente enlace: 
     <a href="${process.env.BACKEND_URL}:${
       process.env.PORT ?? 3000
     }/auth/confirmar/${token}">Confirmar cuenta</a> </p>
@@ -47,19 +47,19 @@ const emailOlvidePassword = async (datos) => {
   // Enviar el correo
 
   await transport.sendMail({
-    from: "BienesRaicesSENA.com",
+    from: "MARKETPLACE SENA",
     to: email,
-    subject: "Restablecer tu contraseña en Bienes Raices SENA",
-    text: "Restablecer tu contraseña en Bienes Raices SENA",
+    subject: "Restablecer tu contraseña en MARKETPLACE SENA",
+    text: "Restablecer tu contraseña en MARKETPLACE SENA",
     html: `
-    <p>Hola ${nombre}, has solicitado restablecer tu cuenta en Bienes Raices SENA</p>
+    <p>Hola ${nombre}, has solicitado restablecer tu cuenta en MARKETPLACE SENA</p>
     
     <p>Restaura tu contraseña en el siguiente enlace: 
     <a href="${process.env.BACKEND_URL}:${
       process.env.PORT ?? 3000
     }/auth/olvide-password/${token}">Restablecer</a> </p>
 
-    <p>Si no pediste restablecer, Ignora el mensaje</p>
+    <p>Si no pediste restablecer, ignora el mensaje</p>
     `,
   });
 };

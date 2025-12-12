@@ -1,8 +1,7 @@
 import { exit } from "node:process";
 import categoria from "./categoria.js";
-import precio from "./precio.js";
 import usuario from "./usuario.js";
-import { Categorias, Precios, Usuarios } from "../models/index.js";
+import { Categorias, Usuarios } from "../models/index.js";
 import db from "../config/db.js";
 
 const importarDatos = async () => {
@@ -13,10 +12,9 @@ const importarDatos = async () => {
     //Generar las columnas
     await db.sync();
 
-    //Insertar los datos
+    // Insertar los datos
     await Promise.all([
       Categorias.bulkCreate(categoria),
-      Precios.bulkCreate(precio),
       Usuarios.bulkCreate(usuario),
     ]);
 
@@ -30,13 +28,6 @@ const importarDatos = async () => {
 
 const eliminarDatos = async () => {
   try {
-    //Opcion 1
-    // await Promise.all([
-    //   Categorias.destroy({ where: {} }),
-    //   Precios.destroy({ where: {} }),
-    // ]);
-
-    //Opcion Recomendada
     await db.sync({ force: true });
     console.log("Eliminado correctamente!");
     exit();

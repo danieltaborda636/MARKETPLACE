@@ -1,0 +1,167 @@
+header(class="bg-gradient-to-r from-indigo-600 to-indigo-800 shadow-lg")
+    div(class="container mx-auto px-4")
+
+        // ===== FILA 1: Logo + Búsqueda (Desktop) + Menu Usuario =====
+        div(class="flex justify-between items-center py-4 gap-4 flex-wrap")
+            
+            // Logo (Siempre visible, más pequeño en móvil)
+            a(href="/") 
+                h1(class="text-lg md:text-2xl font-extrabold text-white flex items-center gap-2")
+                    span
+                    | MARKETPLACE
+                    span(class="text-xs md:text-sm font-normal text-indigo-200") SENA
+
+            // Búsqueda Desktop (Oculto en móvil)
+            form(action="/buscador" method="POST" class="hidden lg:flex items-center gap-2 flex-1 mx-4")
+                input(type="hidden" name="_csrf" value=csrfToken)
+                input(type="text" name="termino" placeholder="Buscar productos..." class="w-full px-3 py-2 rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm bg-white text-gray-800")
+                input(type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold cursor-pointer transition text-sm" value="Buscar")
+
+            // Menu Usuario + Hamburguesa
+            nav(class="flex items-center gap-3 text-white")
+                if usuario
+                    // Info Usuario (Oculto en móvil)
+                    div(class="hidden md:flex items-center gap-2 bg-indigo-500 px-3 py-2 rounded-lg text-sm")
+                        span 👤
+                        div
+                            div(style="font-weight: bold;")= usuario.nombre || 'Usuario'
+                            if usuario.rol === 'admin'
+                                div(style="font-size: 11px; opacity: 0.8;") 🔒 Admin
+                    
+                    // Icono Carrito (Siempre visible)
+                    a(href="/carrito" class="relative hover:text-indigo-200 transition flex items-center gap-1 text-sm md:text-base")
+                        span 🛒
+                        span Carrito
+                    
+                    // Menu Hamburguesa
+                    div(class="dropdown relative" style="display: inline-block;")
+                        button(class="bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg px-3 py-2 font-bold transition" style="cursor: pointer; font-size: 16px;") ☰ Menú
+                        div(class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 8px; background: white; color: #374151; border-radius: 8px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); z-index: 50; min-width: 200px;")
+                            a(href="/mis-pedidos" style="display: block; padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #e5e7eb;") 📦 Mis Pedidos
+                            a(href="/perfil" style="display: block; padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #e5e7eb;") 👤 Mi Perfil
+                            if usuario.rol === 'admin'
+                                a(href="/admin/dashboard" style="display: block; padding: 12px 16px; font-size: 14px; color: #dc2626; font-weight: 600; border-bottom: 1px solid #e5e7eb;") 📊 Dashboard
+                                a(href="/admin/categorias" style="display: block; padding: 12px 16px; font-size: 14px; color: #dc2626; font-weight: 600; border-bottom: 1px solid #e5e7eb;") ⚙️ Categorías
+                                a(href="/mis-productos" style="display: block; padding: 12px 16px; font-size: 14px; color: #dc2626; font-weight: 600;") ➕ Productos
+                            div(style="border-top: 1px solid #e5e7eb;")
+                            form(action="/auth/logout" method="POST" style="display: block;")
+                                input(type="hidden" name="_csrf" value=csrfToken)
+                                button(type="submit" style="width: 100%; text-align: left; padding: 12px 16px; font-size: 14px; color: #dc2626; font-weight: 600; background: none; border: none; cursor: pointer;") 🚪 Cerrar Sesión
+                else
+                    a(href="/auth/registro" class="hover:text-indigo-200 transition text-sm md:text-base") Crear Cuenta
+                    a(href="/auth/login" class="bg-white text-indigo-600 px-3 md:px-4 py-2 rounded-lg font-semibold hover:bg-indigo-100 transition text-sm md:text-base") Iniciar Sesión
+
+        // ===== FILA 2: Búsqueda Mobile + Selector Categorías =====
+        div(class="border-t border-indigo-500 pt-3 pb-2")
+            // Búsqueda Mobile (Visible solo en móvil/tablet)
+            form(action="/buscador" method="POST" class="lg:hidden flex items-center gap-2 mb-3 w-full")
+                input(type="hidden" name="_csrf" value=csrfToken)
+                input(type="text" name="termino" placeholder="Buscar..." class="flex-1 px-3 py-2 rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm bg-white text-gray-800")
+                input(type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-2 rounded-lg font-semibold cursor-pointer transition text-xs md:text-sm" value="🔍")
+
+            // Selector Categorías (Responsive: select en desktop, panel en móvil)
+            div(class="w-full md:w-auto")
+                // Desktop: mostrar select a partir de md
+                select(name="categoria" onchange="if(this.value) window.location.href = '/categorias/' + this.value" class="hidden md:inline-block md:w-auto px-3 py-2 rounded-lg border-2 border-white bg-indigo-500 text-white font-semibold cursor-pointer text-sm hover:bg-indigo-600 transition")
+                    option(value="" style="background-color: #4f46e5; color: white;") 📂 Categorías
+                    if categorias && categorias.length
+                        each categoria in categorias
+                            option(value=categoria.id style="background-color: white; color: #374151;")= categoria.nombre
+                    else
+                        option(value="1" style="background-color: white; color: #374151;") Casas
+                        option(value="2" style="background-color: white; color: #374151;") Apartamentos
+                        option(value="3" style="background-color: white; color: #374151;") Edificios
+                        option(value="4" style="background-color: white; color: #374151;") Fincas
+                        option(value="5" style="background-color: white; color: #374151;") Bodegas
+                        option(value="6" style="background-color: white; color: #374151;") Cabañas
+
+                // Mobile: botón que abre panel full-screen (visible hasta md)
+                button(type="button" id="mobile-categories-btn" class="md:hidden w-full bg-indigo-500 text-white px-3 py-2 rounded-lg font-semibold") 📂 Categorías
+
+                // Panel móvil oculto por defecto
+                div(id="mobile-categories-panel" class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-50 hidden")
+                    // Panel contenido desde abajo
+                    div(class="absolute bottom-0 left-0 right-0 bg-white rounded-t-lg max-h-3/4 overflow-auto")
+                        div(class="p-4 border-b flex justify-between items-center")
+                            strong(class="text-lg") Categorías
+                            button(type="button" id="mobile-categories-close" class="text-gray-600 px-2 py-1") Cerrar
+                        ul(class="divide-y")
+                            if categorias && categorias.length
+                                each categoria in categorias
+                                    li
+                                        button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id=categoria.id)= categoria.nombre
+                            else
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="1") Casas
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="2") Apartamentos
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="3") Edificios
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="4") Fincas
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="5") Bodegas
+                                li
+                                    button(type="button" class="w-full text-left px-4 py-3 hover:bg-gray-100" data-id="6") Cabañas
+
+// ===== SCRIPT: Dropdown Menu Handler =====
+script.
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropdownBtn = document.querySelector('.dropdown button');
+        const dropdownMenu = document.querySelector('.dropdown-menu');
+        
+        if (dropdownBtn && dropdownMenu) {
+            // Toggle al hacer click
+            dropdownBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdownMenu.style.display = dropdownMenu.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            // Cerrar al hacer click fuera
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown')) {
+                    dropdownMenu.style.display = 'none';
+                }
+            });
+            
+            // Mantener abierto al pasar mouse (desktop)
+            dropdownMenu.addEventListener('mouseover', function() {
+                dropdownMenu.style.display = 'block';
+            });
+        }
+        
+        // Mobile categories panel handler
+        const mobileBtn = document.getElementById('mobile-categories-btn');
+        const mobilePanel = document.getElementById('mobile-categories-panel');
+        const mobileClose = document.getElementById('mobile-categories-close');
+
+        if (mobileBtn && mobilePanel) {
+            mobileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                mobilePanel.classList.remove('hidden');
+            });
+
+            if (mobileClose) {
+                mobileClose.addEventListener('click', function() {
+                    mobilePanel.classList.add('hidden');
+                });
+            }
+
+            // Cerrar al hacer click fuera del panel (en el backdrop)
+            mobilePanel.addEventListener('click', function(e) {
+                if (e.target === mobilePanel) {
+                    mobilePanel.classList.add('hidden');
+                }
+            });
+
+            // Navegación cuando se selecciona una categoría en móvil
+            mobilePanel.querySelectorAll('button[data-id]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    if (id) {
+                        window.location.href = '/categorias/' + id;
+                    }
+                });
+            });
+        }
+    });

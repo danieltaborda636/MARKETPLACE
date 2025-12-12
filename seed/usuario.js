@@ -1,18 +1,27 @@
 import bcrypt from "bcrypt";
 
-const usuario = [
+const usuarios = [
   {
-    nombre: "J. Sebastian Duque",
-    email: "info@jsebastiandq.com",
+    nombre: "Carlos Daniel Admin",
+    email: "admin@market.com",
+    role: "admin",
     confirmado: 1,
-    password: bcrypt.hashSync("123456", 10),
+    password: bcrypt.hashSync("admin123", 10),
   },
   {
-    nombre: "Tamarindo Tamayo",
-    email: "info@test.com",
+    nombre: "Juan Comprador",
+    email: "cliente@market.com",
+    role: "cliente",
     confirmado: 1,
-    password: bcrypt.hashSync("123456", 10),
+    password: bcrypt.hashSync("cliente123", 10),
+  },
+  {
+    nombre: "Maria Aliada",
+    email: "aliada@market.com",
+    role: "aliado",
+    confirmado: 1,
+    password: bcrypt.hashSync("aliado123", 10),
   },
 ];
 
-export default usuario;
+export default usuarios;

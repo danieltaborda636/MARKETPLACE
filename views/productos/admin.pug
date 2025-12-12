@@ -1,0 +1,72 @@
+extends ../layout/admin
+
+block styles 
+    meta(name="csrf-token" content= csrfToken)
+
+block contenido
+    .py-10
+        h1.text-4xl.my-10.font-extrabold.text-center MARKETPLACE
+
+        // Subtítulo sencillo y limpio para estilo "MARKETPLACE"
+        p.text-center.text-lg.text-gray-600.mb-6 Administra tus productos desde aquí
+
+        a(href="/productos/crear" class="rounded py-2 px-10 bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-center text-white uppercase my-5 inline-block w-full sm:w-auto") Publicar Producto
+
+        //- Mostrar productos en un grid responsivo con tarjetas
+        if productos && productos.length
+            div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6")
+                each producto in productos
+                    //- Card moderno reutilizando la plantilla
+                    div(class="flex flex-col bg-white rounded-lg shadow-md overflow-hidden")
+                        // Ocultar el botón 'Agregar al carrito' en la vista de admin
+                        - var showAddToCart = false
+                        //- Incluir card de producto (usa las mismas variables locales)
+                        include ../templates/card-product
+
+                        //- Barra de acciones de administrador
+                        div(class="p-3 flex items-center justify-between gap-2 border-t bg-white")
+                            // Estado de publicación
+                            div
+                                if producto.publicado
+                                    span(class="inline-flex items-center px-2 py-1 bg-green-600 text-white text-xs font-semibold rounded") Publicado
+                                else
+                                    span(class="inline-flex items-center px-2 py-1 bg-yellow-400 text-gray-800 text-xs font-semibold rounded") No publicado
+
+                            // Botones de acción
+                            div(class="flex items-center gap-2")
+                                a(href=`/productos/editar/${producto.id}` class="text-sm px-3 py-1 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100") Editar
+
+                                form(method="POST" action=`/productos/eliminar/${producto.id}` onsubmit="return confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')")
+                                    input(type="hidden" name="_csrf" value= csrfToken)
+                                    button(type="submit" class="text-sm px-3 py-1 bg-red-50 text-red-700 rounded hover:bg-red-100") Eliminar
+
+                                button(type="button" data-producto-id=producto.id class=`cambiar-estado text-sm px-3 py-1 rounded ${producto.publicado ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`)= `${producto.publicado ? 'Publicado' : 'No Publicado'}`
+
+            // PAGINACIÓN (mantener la lógica existente)
+            div(class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6")
+                div(class="flex-1 flex justify-between sm:hidden")
+                    a(href=`/mis-productos?pagina=${paginaActual - 1}` class=`${paginaActual === "1" ? 'pointer-events-none' : ''} inline-flex items-center px-4 py-2 border text-sm font-medium`) Anterior
+
+                    a(href=`/mis-productos?pagina=${paginaActual + 1}` class=`${paginaActual === paginas ? 'pointer-events-none' : ''} inline-flex items-center px-4 py-2 border text-sm font-medium`) Siguiente
+
+                div(class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between")
+                    p(class="text-sm text-gray-700 gap-2") Mostrando 
+                        span.font-medium #{offset + 1} a 
+                        span.font-medium #{total < limit + offset ? total : limit + offset} de  
+                        span.font-medium #{total} resultados 
+                
+                div(class="hidden sm:block")
+                    nav(class="relative z-0 inline-flex rounded-md shadow-md")
+                        - var n = 1;
+                            while n <= paginas
+                                a(
+                                    href=`/mis-productos?pagina=${n}`, 
+                                    class=`${paginaActual == n ? 'bg-indigo-50 border-indigo-500 text-indigo-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'} inline-flex items-center px-4 py-2 border text-sm font-medium`
+                                ) #{n++}
+
+        else
+            p.text-center No Hay Productos
+
+block scripts
+    script(src="/js/cambiarEstado.js")
+    script(src="/js/alertas.js")

@@ -1,0 +1,42 @@
+extends ../layout/admin
+
+block contenido
+    .max-w-6xl.mx-auto.px-4.py-8
+        h1.text-3xl.font-bold.mb-6 Pedidos
+
+        if pedidos.length === 0
+            p.text-gray-600 No hay pedidos registrados
+        else
+            table.min-w-full.divide-y.divide-gray-200.bg-white.rounded-lg.shadow
+                thead.bg-gray-50
+                    tr
+                        th.px-6.py-3.text-left.text-xs.font-bold.text-gray-500.uppercase ID
+                        th.px-6.py-3.text-left.text-xs.font-bold.text-gray-500.uppercase Cliente
+                        th.px-6.py-3.text-left.text-xs.font-bold.text-gray-500.uppercase Total
+                        th.px-6.py-3.text-left.text-xs.font-bold.text-gray-500.uppercase Fecha
+                        th.px-6.py-3.text-left.text-xs.font-bold.text-gray-500.uppercase Estado
+                        th.px-6.py-3.text-center.text-xs.font-bold.text-gray-500.uppercase Acción
+                tbody.bg-white.divide-y.divide-gray-200
+                    each pedido in pedidos
+                        tr
+                            td.px-6.py-4
+                                | #{pedido.id}
+                            td.px-6.py-4
+                                | #{pedido.usuario ? pedido.usuario.nombre : 'Desconocido'}
+                            td.px-6.py-4
+                                | $#{pedido.total}
+                            td.px-6.py-4
+                                | #{new Date(pedido.fecha_pedido).toLocaleDateString('es-ES')}
+                            td.px-6.py-4
+                                form(action=`/admin/pedidos/${pedido.id}/estado` method="POST" class="flex items-center gap-2")
+                                    input(type="hidden" name="_csrf" value=csrfToken)
+                                    select(name="estado" class="border rounded px-2 py-1")
+                                        option(value="pendiente" selected=pedido.estado === 'pendiente') Pendiente
+                                        option(value="procesando" selected=pedido.estado === 'procesando') Procesando
+                                        option(value="enviado" selected=pedido.estado === 'enviado') Enviado
+                                        option(value="entregado" selected=pedido.estado === 'entregado') Entregado
+                                        option(value="cancelado" selected=pedido.estado === 'cancelado') Cancelado
+                                    button(type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded ml-2")
+                                        | Actualizar
+                            td.px-6.py-4.text-center
+                                a(href=`/mis-pedidos/${pedido.id}` class="text-indigo-600 hover:text-indigo-800 font-semibold") Ver

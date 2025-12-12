@@ -18,8 +18,17 @@ const Usuario = db.define(
       allowNull: false,
     },
     token: DataTypes.STRING,
-    confirmado: DataTypes.BOOLEAN,
+    confirmado: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    rol: {
+      type: DataTypes.ENUM("admin", "cliente", "aliado"),
+      allowNull: false,
+      defaultValue: "cliente"
+    },
   },
+  
   {
     hooks: {
       beforeCreate: async function (usuario) {

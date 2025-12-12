@@ -1,12 +1,13 @@
 doctype html
-html(lang="en")
+html(lang="es")
     head
         meta(charset="UTF-8")
+        meta(http-equiv="X-UA-Compatible", content="IE=edge")
         meta(name="viewport", content="width=device-width, initial-scale=1.0")
-        title #{tituloPagina} | Bienes Raices
+        title MARKETPLACE | #{pagina}
         link(rel="stylesheet", href="/css/style.css")
-        block styles
-    body.min-h-screen.bg-gray-50 
+    body.min-h-screen.bg-gray-50
+        include includes/header-dynamic
 
         main(class="mx-auto container mt-10 px-2")
             block contenido

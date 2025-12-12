@@ -5,7 +5,7 @@
     .getAttribute("content");
 
   cambiarEstadoBotones.forEach((boton) => {
-    boton.addEventListener("click", cambiarEstadoPropiedad);
+    boton.addEventListener("click", cambiarEstadoProducto);
   });
 
   // Inicial: si viene No Publicado, agregar link
@@ -16,7 +16,7 @@
   });
 
   function agregarLinkEditar(boton) {
-    const id = boton.dataset.propiedadId;
+    const id = boton.dataset.productoId;
 
     // evitar duplicados
     if (
@@ -28,7 +28,7 @@
 
     const linkEditar = document.createElement("a");
     linkEditar.textContent = "Editar Imagen";
-    linkEditar.href = `propiedades/agregar-imagen/${id}`;
+    linkEditar.href = `productos/agregar-imagen/${id}`;
     linkEditar.classList.add(
       "editar-imagen",
       "text-center",
@@ -47,11 +47,11 @@
     boton.after(linkEditar);
   }
 
-  async function cambiarEstadoPropiedad(e) {
-    const { propiedadId: id } = e.target.dataset;
+  async function cambiarEstadoProducto(e) {
+    const { productoId: id } = e.target.dataset;
 
     try {
-      const url = `/propiedades/${id}`;
+      const url = `/productos/${id}`;
       const respuesta = await fetch(url, {
         method: "PUT",
         headers: {
@@ -82,7 +82,7 @@
           // crear link para editar imagen
           const linkEditar = document.createElement("a");
           linkEditar.textContent = "Editar Imagen";
-          linkEditar.href = `propiedades/agregar-imagen/${id}`;
+          linkEditar.href = `productos/agregar-imagen/${id}`;
           linkEditar.classList.add(
             "editar-imagen",
             "text-center",
@@ -97,6 +97,7 @@
             "bg-yellow-100",
             "text-yellow-800"
           );
+          
           // evitar duplicados
           if (
             !e.target.nextElementSibling ||

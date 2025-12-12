@@ -16,7 +16,9 @@ const protegerRuta = async (req, res, next) => {
     console.log(usuario);
     // Almacenar el usuario al REQ
     if (usuario) {
+      // Mantener compatibilidad: guardar en `req.usuario` y `req.user`
       req.usuario = usuario;
+      req.user = usuario;
     } else {
       return res.redirect("/auth/login");
     }

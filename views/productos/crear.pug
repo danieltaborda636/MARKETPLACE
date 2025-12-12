@@ -1,0 +1,92 @@
+extends ../layout/admin
+
+block contenido
+    .py-10
+        h1.text-4xl.my-10.font-extrabold.text-center MARKETPLACE
+            span.font-normal SENA
+
+        h2.text-center.text-2xl.font-extrabold= pagina
+
+        if errores
+            div(class="max-w-md mx-auto my-10")
+                each error in errores
+                    p.bg-red-600.text-white.uppercase.text-xs.text-center.p-2.mb-1.font-bold= error.msg
+
+        div(class="bg-white shadow py-8 px-4 rounded mx-auto max-w-4xl my-10 md:px-10")
+
+            // ===============================
+            // FORMULARIO PARA CREAR PRODUCTO
+            // ===============================
+            form.space-y-5(method="POST" action="/productos/crear")
+                input(type="hidden" name="_csrf" value=csrfToken)
+
+                h3.text-lg.leading-6.font-medium.text-gray-900 Información General 
+                p.text-gray-600 Añade la información del producto
+
+                // TÍTULO
+                div
+                    label.block.text-sm.uppercase.text-gray-500.mb-3.font-bold(for="titulo") Título del Producto
+                    input#titulo.w-full.px-3.py-2.border.border-gray-300.rounded-md(
+                        type="text"
+                        name="titulo"
+                        placeholder="Ej. Guantes de trabajo"
+                        value=datos.titulo || ''
+                    )
+
+                // DESCRIPCIÓN
+                div
+                    label.block.text-sm.uppercase.text-gray-500.mb-3.font-bold(for="descripcion") Descripción
+                    textarea#descripcion.w-full.px-3.py-2.border.border-gray-300.rounded-md(
+                        name="descripcion"
+                        placeholder="Descripción del producto"
+                    )= datos.descripcion || ''
+
+                // CATEGORÍA
+                div
+                    label.block.text-sm.uppercase.text-gray-500.mb-3.font-bold(for="categoriaId") Categoría
+                    select#categoriaId.w-full.px-3.py-2.border.border-gray-300.rounded-md(name="categoriaId")
+                        option(value="") Seleccionar una opción
+                        each categoria in categorias 
+                            option(
+                                value=categoria.id
+                                selected=(datos.categoriaId == categoria.id)
+                            )= categoria.nombre
+
+                // PRECIO
+                div
+                    label.block.text-sm.uppercase.text-gray-500.mb-3.font-bold(for="precio") Precio (COP)
+                    input#precio.w-full.px-3.py-2.border.border-gray-300.rounded-md(
+                        type="number"
+                        name="precio"
+                        min="0"
+                        step="0.01"
+                        placeholder="Ej. 45000"
+                        value=datos.precio || ''
+                    )
+
+                // STOCK
+                div
+                    label.block.text-sm.uppercase.text-gray-500.mb-3.font-bold(for="stock") Stock
+                    input#stock.w-full.px-3.py-2.border.border-gray-300.rounded-md(
+                        type="number"
+                        min="1"
+                        name="stock"
+                        value=datos.stock || ''
+                    )
+
+                // BOTÓN PRINCIPAL (CREAR)
+                input(
+                    class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 rounded text-white font-bold uppercase cursor-pointer"
+                    type="submit"
+                    value="Crear Producto"
+                )
+
+            // =======================================================
+            // ENLACE PARA IR A LA VISTA DE SUBIR IMAGEN (DESPUÉS DE CREAR)
+            // =======================================================
+            if producto && producto.id
+                a(
+                    href=`/productos/agregar-imagen/${producto.id}`
+                    class="block w-full py-3 bg-blue-600 hover:bg-blue-700 rounded text-white font-bold uppercase cursor-pointer text-center mt-5"
+                ) Subir Imagen
+

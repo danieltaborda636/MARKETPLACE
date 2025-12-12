@@ -1,0 +1,40 @@
+div(class="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col h-full")
+    //- Imagen del producto (proporción consistente)
+    div(class="relative w-full bg-gray-100 overflow-hidden" style="aspect-ratio: 4/3")
+        if producto.imagen
+            img(class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" src=`/uploads/${producto.imagen}` alt=`Imagen ${producto.titulo}`)
+        else
+            div(class="h-full w-full flex items-center justify-center text-gray-400 text-sm font-medium")
+                | Sin imagen
+
+    //- Contenido del card
+    div(class="p-4 flex flex-col flex-grow")
+        //- Título
+        h3(class="text-lg font-bold text-gray-900 mb-2 line-clamp-2")= producto.titulo
+
+        //- Descripción
+        p(class="text-sm text-gray-600 mb-3 line-clamp-2")= producto.descripcion
+
+        //- Categoría
+        p(class="text-xs text-indigo-600 font-semibold mb-3")= producto.categoria ? producto.categoria.nombre : 'Sin categoría'
+
+        //- Precio y Stock
+        div(class="flex items-center justify-between mb-3")
+            div
+                p(class="text-xs text-gray-500") Precio
+                p(class="text-2xl font-extrabold text-indigo-600")= `$${producto.precio}`
+            div(class="text-right")
+                p(class="text-xs text-gray-500") Stock
+                p(class="text-lg font-bold text-green-600")= producto.stock
+
+        //- Botones (espaciados al fondo)
+        div(class="mt-auto space-y-2")
+            a(href=`/producto/${producto.id}` class="block w-full bg-indigo-600 hover:bg-indigo-700 text-center text-white font-bold py-2 px-3 rounded-lg transition-colors duration-200 text-sm")
+                | Ver Detalles
+
+            //- Formulario para agregar al carrito (se puede ocultar estableciendo `showAddToCart = false` antes del include)
+            if showAddToCart !== false
+                form(method="POST" action=`/carrito/agregar/${producto.id}`)
+                    input(type="hidden" name="_csrf" value= csrfToken)
+                    button(type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-3 rounded-lg transition-colors duration-200 text-sm")
+                        | 🛒 Agregar al carrito

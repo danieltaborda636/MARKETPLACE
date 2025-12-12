@@ -1,5 +1,6 @@
 import express from "express";
 import { body } from "express-validator";
+
 import {
   admin,
   crear,
@@ -10,89 +11,90 @@ import {
   guardarCambios,
   eliminar,
   cambiarEstado,
-  mostrarPropiedad,
-  enviarMensaje,
-  verMensajes,
-} from "../controllers/propiedadController.js";
+  mostrarProducto
+} from "../controllers/productoController.js";
+
 import protegerRuta from "../middleware/protegerRuta.js";
 import identificarUsuario from "../middleware/identificarUsuario.js";
 import upload from "../middleware/subirImagen.js";
+import verificarAdmin from "../middleware/verificarAdmin.js";
+import { listarPedidosAdmin, actualizarEstado } from "../controllers/adminPedidoController.js";
 
 const router = express.Router();
 
-// Mis propidades
-router.get("/mis-propiedades", protegerRuta, admin);
-router.get("/propiedades/crear", protegerRuta, crear);
+
+// =====================================================
+//              ADMINISTRACIÓN DE PRODUCTOS
+// =====================================================
+
+// Panel admin
+router.get("/mis-productos", protegerRuta, admin);
+
+// Admin: gestionar pedidos
+router.get('/admin/pedidos', protegerRuta, verificarAdmin, listarPedidosAdmin);
+router.post('/admin/pedidos/:id/estado', protegerRuta, verificarAdmin, actualizarEstado);
+
+
+// ---------- CREAR PRODUCTO ----------
+router.get("/productos/crear", protegerRuta, crear);
+
 router.post(
-  "/propiedades/crear",
-  body("titulo").notEmpty().withMessage("El Titulo del Anuncio es Obligatorio"),
-  body("descripcion")
-    .notEmpty()
-    .withMessage("La Descripción no puede ir vacia")
-    .isLength({ max: 200 })
-    .withMessage("La Descripción es muy larga"),
-  body("categoria").isNumeric().withMessage("Selecciona una categoría"),
-  body("precio").isNumeric().withMessage("Selecciona un rango de Precios"),
-  body("habitaciones")
-    .isNumeric()
-    .withMessage("Selecciona la Cantidad de Habitaciones"),
-  body("parqueaderos")
-    .isNumeric()
-    .withMessage("Selecciona la Cantidad de Estacionamientos"),
-  body("wc").isNumeric().withMessage("Selecciona la Cantidad de Baños"),
-  body("lat").notEmpty().withMessage("Ubica la Propiedad en el Mapa"),
+  "/productos/crear",
   protegerRuta,
+
+  // VALIDACIONES
+  body("titulo").notEmpty().withMessage("El título es obligatorio"),
+  body("descripcion")
+    .notEmpty().withMessage("La descripción es obligatoria")
+    .isLength({ max: 500 })
+    .withMessage("Máximo 500 caracteres"),
+  body("precio").isNumeric().withMessage("El precio debe ser numérico"),
+  body("categoriaId").isNumeric().withMessage("Selecciona una categoría"),
+
   guardar
 );
 
-router.get("/propiedades/agregar-imagen/:id", protegerRuta, agregarImagen);
+
+// ---------- SUBIR IMAGEN ----------
+router.get("/productos/agregar-imagen/:id", protegerRuta, agregarImagen);
+
 router.post(
-  "/propiedades/agregar-imagen/:id",
+  "/productos/agregar-imagen/:id",
   protegerRuta,
   upload.single("imagen"),
   almacenarImagen
 );
 
-router.get("/propiedades/editar/:id", protegerRuta, editar);
+
+// ---------- EDITAR PRODUCTO ----------
+router.get("/productos/editar/:id", protegerRuta, editar);
 
 router.post(
-  "/propiedades/editar/:id",
+  "/productos/editar/:id",
   protegerRuta,
-  body("titulo").notEmpty().withMessage("El Titulo del Anuncio es Obligatorio"),
+  body("titulo").notEmpty().withMessage("El título es obligatorio"),
   body("descripcion")
-    .notEmpty()
-    .withMessage("La Descripción no puede ir vacia")
-    .isLength({ max: 200 })
-    .withMessage("La Descripción es muy larga"),
-  body("categoria").isNumeric().withMessage("Selecciona una categoría"),
-  body("precio").isNumeric().withMessage("Selecciona un rango de Precios"),
-  body("habitaciones")
-    .isNumeric()
-    .withMessage("Selecciona la Cantidad de Habitaciones"),
-  body("parqueaderos")
-    .isNumeric()
-    .withMessage("Selecciona la Cantidad de Parqueaderos"),
-  body("wc").isNumeric().withMessage("Selecciona la Cantidad de Baños"),
-  body("lat").notEmpty().withMessage("Ubica la Propiedad en el Mapa"),
+    .notEmpty().withMessage("La descripción es obligatoria")
+    .isLength({ max: 500 }),
+  body("precio").isNumeric().withMessage("El precio debe ser numérico"),
+  body("categoriaId").isNumeric().withMessage("Selecciona una categoría"),
+
   guardarCambios
 );
 
-router.post("/propiedades/eliminar/:id", protegerRuta, eliminar);
-router.put("/propiedades/:id", protegerRuta, cambiarEstado);
 
-// Propiedad Independiente
-router.get("/propiedad/:id", identificarUsuario, mostrarPropiedad);
+// ---------- ELIMINAR ----------
+router.post("/productos/eliminar/:id", protegerRuta, eliminar);
 
-// Almacenar los mensajes
-router.post(
-  "/propiedad/:id",
-  identificarUsuario,
-  body("mensaje")
-    .isLength({ min: 20 })
-    .withMessage("El Mensaje no puede ir vacio o es muy corto"),
-  enviarMensaje
-);
 
-router.get("/mensajes/:id", protegerRuta, verMensajes);
+// ---------- CAMBIAR ESTADO PUBLICADO ----------
+router.put("/productos/:id", protegerRuta, cambiarEstado);
+
+
+// =====================================================
+//                VISTA PÚBLICA DEL PRODUCTO
+// =====================================================
+router.get("/producto/:id", identificarUsuario, mostrarProducto);
+
 
 export default router;

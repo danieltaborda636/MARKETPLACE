@@ -3,13 +3,21 @@ html(lang="en")
     head
         meta(charset="UTF-8")
         meta(name="viewport", content="width=device-width, initial-scale=1.0")
-        title #{tituloPagina} | Bienes Raices
+        title #{tituloPagina} | MARKETPLACE
         block styles
         link(rel="stylesheet", href="/css/style.css")
     body.min-h-screen.bg-gray-50 
-        include includes/header-admin
+        include includes/header-dynamic
 
         main(class="mx-auto container mt-10 px-2")
+            //- Mensajes Flash
+            if mensajes
+                each categoria in Object.keys(mensajes)
+                    each mensaje in mensajes[categoria]
+                        div(class=categoria === 'error' ? 'bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4' : 'bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4' role="alert")
+                            p.font-bold= categoria === 'error' ? 'Error' : 'Éxito'
+                            p= mensaje
+
             block contenido
 
         block scripts

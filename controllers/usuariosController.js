@@ -4,6 +4,9 @@ import { generarId, generarJWT } from "../helpers/tokens.js";
 import Usuario from "../models/Usuarios.js";
 import { emailRegistro, emailOlvidePassword } from "../helpers/emails.js";
 
+// -------------------------
+// FORMULARIO LOGIN
+// -------------------------
 const formularioLogin = (req, res) => {
   res.render("auth/login", {
     tituloPagina: "Inicio de Sesión",
@@ -11,6 +14,9 @@ const formularioLogin = (req, res) => {
   });
 };
 
+// -------------------------
+// AUTENTICAR USUARIO
+// -------------------------
 const autenticar = async (req, res) => {
   // Validación
   await check("email")
@@ -20,16 +26,14 @@ const autenticar = async (req, res) => {
 
   await check("password")
     .notEmpty()
-    .withMessage("La contraseña no puede estar vacia")
+    .withMessage("La contraseña no puede estar vacía")
     .run(req);
 
   let resultado = validationResult(req);
 
-  // Verificar que el resultado este vacio
   if (!resultado.isEmpty()) {
-    // Errores
     return res.render("auth/login", {
-      tituloPagina: "Iniciar Sesion",
+      tituloPagina: "Iniciar Sesión",
       errores: resultado.array(),
       csrfToken: req.csrfToken(),
     });
@@ -37,69 +41,83 @@ const autenticar = async (req, res) => {
 
   const { email, password } = req.body;
 
-  // Comprobar si existe
-  const usuario = await Usuario.findOne({
-    where: { email },
-  });
+  // Buscar usuario
+  const usuario = await Usuario.findOne({ where: { email } });
 
   if (!usuario) {
     return res.render("auth/login", {
-      tituloPagina: "Iniciar Sesion",
+      tituloPagina: "Iniciar Sesión",
       csrfToken: req.csrfToken(),
       errores: [{ msg: "El usuario no existe" }],
     });
   }
 
-  //Comprobar si el usuario esta confirmado (TRUE)
+  // Confirmación
   if (!usuario.confirmado) {
     return res.render("auth/login", {
-      tituloPagina: "Iniciar Sesion",
+      tituloPagina: "Iniciar Sesión",
       csrfToken: req.csrfToken(),
-      errores: [{ msg: "Tu cuenta no esta confirmada" }],
+      errores: [{ msg: "Tu cuenta no está confirmada" }],
     });
   }
 
-  // Comprobar contraseña
+  // Verificar password
   if (!usuario.verificarPassword(password)) {
     return res.render("auth/login", {
-      tituloPagina: "Iniciar Sesion",
+      tituloPagina: "Iniciar Sesión",
       csrfToken: req.csrfToken(),
       errores: [{ msg: "Contraseña incorrecta" }],
     });
   }
 
-  // Autenticar el Usuario
-  const token = generarJWT({ id: usuario.id, nombre: usuario.nombre });
+  // Autenticar
+  const token = generarJWT({
+    id: usuario.id,
+    nombre: usuario.nombre,
+    rol: usuario.rol,
+  });
 
-  // Almacenar en una Cookie
   return res
     .cookie("_token", token, {
       httpOnly: true,
-      // secure: true,
-      // sameSite: true
     })
-    .redirect("/mis-propiedades");
+    .redirect(redirigirPorRol(usuario.rol));
 };
 
+// -------------------------
+// REDIRECCIÓN POR ROL
+// -------------------------
+const redirigirPorRol = (rol) => {
+  switch (rol) {
+    case "admin":
+      return "/mis-productos"; // VISTA REAL: views/producto/admin.pug
+    case "aliado":
+      return "/aliado/panel";
+    case "cliente":
+      return "/";
+    default:
+      return "/";
+  }
+};
+
+// -------------------------
+// FORMULARIO REGISTRO
+// -------------------------
 const formularioRegistro = (req, res) => {
-  console.log(req.csrfToken());
   res.render("auth/registro", {
     tituloPagina: "Registro de Usuario",
     csrfToken: req.csrfToken(),
   });
 };
 
+// -------------------------
+// REGISTRAR USUARIO
+// -------------------------
 const registrar = async (req, res) => {
   // Validaciones
-  await check("nombre")
-    .notEmpty()
-    .withMessage("El nombre no puede estar vacio")
-    .run(req);
+  await check("nombre").notEmpty().withMessage("El nombre no puede estar vacío").run(req);
 
-  await check("email")
-    .isEmail()
-    .withMessage("Esto no parece un correo")
-    .run(req);
+  await check("email").isEmail().withMessage("Esto no parece un correo").run(req);
 
   await check("password")
     .isLength({ min: 6 })
@@ -108,14 +126,12 @@ const registrar = async (req, res) => {
 
   await check("repeat_password")
     .equals(req.body.password)
-    .withMessage("La contraseña no es igual")
+    .withMessage("Las contraseñas no coinciden")
     .run(req);
 
   let resultado = validationResult(req);
 
-  // Verificar que el resultado este vacio
   if (!resultado.isEmpty()) {
-    // Errores
     return res.render("auth/registro", {
       tituloPagina: "Registro de Usuario",
       errores: resultado.array(),
@@ -127,13 +143,11 @@ const registrar = async (req, res) => {
     });
   }
 
-  // Extraer los datos
   const { nombre, email, password } = req.body;
 
-  // Validar que el usuario no exista
-  const existeUsuario = await Usuario.findOne({
-    where: { email },
-  });
+  // Verificar que no exista
+  const existeUsuario = await Usuario.findOne({ where: { email } });
+
   if (existeUsuario) {
     return res.render("auth/registro", {
       tituloPagina: "Registro de Usuario",
@@ -153,37 +167,35 @@ const registrar = async (req, res) => {
     token: generarId(),
   });
 
-  // Enviar el email
+  // Enviar email
   emailRegistro({
     nombre: usuarios.nombre,
     email: usuarios.email,
     token: usuarios.token,
   });
 
-  // Mostrar mensaje de Confirmación
   res.render("templates/mensaje", {
     tituloPagina: "Cuenta Creada",
-    mensaje: "Se ha enviado un correo de confirmación, Da clic en el enlace.",
+    mensaje: "Se ha enviado un correo de confirmación.",
   });
 };
 
-// Funcion que va a confirmar el correo
+// -------------------------
+// CONFIRMAR CUENTA
+// -------------------------
 const confirmar = async (req, res) => {
   const { token } = req.params;
 
-  // Validar el token sea verdadero
   const usuario = await Usuario.findOne({ where: { token } });
 
-  // Confirmar la cuenta
   if (!usuario) {
     return res.render("auth/confirmar-cuenta", {
-      tituloPagina: "Error al crear cuenta",
-      mensaje: "Hubo un error al confirmar tu cuenta, Intentalo de nuevo",
+      tituloPagina: "Error al confirmar",
+      mensaje: "Token no válido",
       error: true,
     });
   }
 
-  //Validar la informacion y mandarla a la DB
   usuario.token = null;
   usuario.confirmado = true;
   await usuario.save();
@@ -194,103 +206,100 @@ const confirmar = async (req, res) => {
   });
 };
 
+// -------------------------
+// FORMULARIO OLVIDE PASSWORD
+// -------------------------
 const formularioOlvidePassword = (req, res) => {
   res.render("auth/olvide-password", {
-    tituloPagina: "Olvide Contraseña",
+    tituloPagina: "Olvide mi Contraseña",
     csrfToken: req.csrfToken(),
   });
 };
 
+// -------------------------
+// ENVIAR TOKEN DE RESETEO
+// -------------------------
 const resetPassword = async (req, res) => {
-  // Validaciones
-  await check("email")
-    .isEmail()
-    .withMessage("Esto no parece un correo")
-    .run(req);
+  await check("email").isEmail().withMessage("Ingresa un correo válido").run(req);
 
   let resultado = validationResult(req);
 
-  // Verificar que el resultado este vacio
   if (!resultado.isEmpty()) {
-    // Errores
     return res.render("auth/olvide-password", {
-      tituloPagina: "Olvide contraseña",
-      errores: resultado.array(),
+      tituloPagina: "Olvide mi Contraseña",
       csrfToken: req.csrfToken(),
+      errores: resultado.array(),
     });
   }
-
-  // Buscar el usuario
 
   const { email } = req.body;
 
   const usuario = await Usuario.findOne({ where: { email } });
+
   if (!usuario) {
     return res.render("auth/olvide-password", {
-      tituloPagina: "Recuperar contraseña",
+      tituloPagina: "Olvide mi Contraseña",
       csrfToken: req.csrfToken(),
       errores: [{ msg: "El email no existe" }],
     });
   }
 
-  // Generar un token y enviar un email
   usuario.token = generarId();
   await usuario.save();
 
-  // Enviar el correo
   emailOlvidePassword({
     nombre: usuario.nombre,
     email: usuario.email,
     token: usuario.token,
   });
 
-  //Mostrar el mensaje
   res.render("templates/mensaje", {
-    tituloPagina: "Restablece la contraseña",
-    mensaje: "Hemos enviado un correo de restablecer la contraseña",
+    tituloPagina: "Restablece tu Contraseña",
+    mensaje: "Hemos enviado un correo con instrucciones.",
   });
 };
 
+// -------------------------
+// COMPROBAR TOKEN DE RESETEO
+// -------------------------
 const comprobarToken = async (req, res) => {
   const { token } = req.params;
 
-  // Validar el token sea verdadero
   const usuario = await Usuario.findOne({ where: { token } });
 
   if (!usuario) {
     return res.render("auth/confirmar-cuenta", {
-      tituloPagina: "Restablece tu contraseña",
-      mensaje: "Hubo un error al validar el token",
+      tituloPagina: "Restablecer contraseña",
+      mensaje: "Token no válido",
       error: true,
     });
   }
 
-  // Mostrar formulario para validar la contraseña
   res.render("auth/reset-password", {
-    tituloPagina: "Escribe tu nueva contraseña",
+    tituloPagina: "Nueva contraseña",
     csrfToken: req.csrfToken(),
   });
 };
 
+// -------------------------
+// GUARDAR NUEVA CONTRASEÑA
+// -------------------------
 const nuevoPassword = async (req, res) => {
-  //Validar contraseñas
   await check("password")
     .isLength({ min: 6 })
-    .withMessage("La contraseña debe ser al menos de 6 caracteres")
+    .withMessage("Debe tener al menos 6 caracteres")
     .run(req);
 
   await check("repeat_password")
     .equals(req.body.password)
-    .withMessage("La contraseña no es igual")
+    .withMessage("Las contraseñas no coinciden")
     .run(req);
 
   let resultado = validationResult(req);
 
-  // Validar que resultado este vacio
   if (!resultado.isEmpty()) {
-    // Errores
     return res.render("auth/reset-password", {
-      tituloPagina: "Restablece Contraseña",
+      tituloPagina: "Restablecer Contraseña",
       csrfToken: req.csrfToken(),
       errores: resultado.array(),
     });
@@ -299,22 +308,25 @@ const nuevoPassword = async (req, res) => {
   const { token } = req.params;
   const { password } = req.body;
 
-  // Identificar el usuario para hacer el cambio
   const usuario = await Usuario.findOne({ where: { token } });
 
-  // Hashear el password
   const salt = await bcrypt.genSalt(10);
   usuario.password = await bcrypt.hash(password, salt);
   usuario.token = null;
 
-  // Guardar en la DB
   await usuario.save();
 
   res.render("auth/confirmar-cuenta", {
     tituloPagina: "Contraseña cambiada",
-    csrfToken: req.csrfToken(),
-    mensaje: "La contraseña se cambio correctamente",
+    mensaje: "La contraseña se cambió correctamente",
   });
+};
+
+// -------------------------
+// CERRAR SESIÓN
+// -------------------------
+const logout = (req, res) => {
+  res.clearCookie("_token").redirect("/");
 };
 
 export {
@@ -327,4 +339,5 @@ export {
   resetPassword,
   comprobarToken,
   nuevoPassword,
+  logout,
 };
